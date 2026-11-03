@@ -22,28 +22,28 @@ import math
 import time
 
 
-# ---------------------------------------------------------------
-# Objective function: number of conflicts.
+
+# Objective function: number of conflicts
 # For each row and each column count how many numbers are repeated
-# (or missing). A correct Latin square has 0 conflicts (MINIMIZE).
-# ---------------------------------------------------------------
+# (or missing). A correct Latin square has 0 conflicts
+
 def objective(grid):
     n = len(grid)
     conflicts = 0
     for i in range(n):
         row = [v for v in grid[i] if v]
         col = [grid[r][i] for r in range(n) if grid[r][i]]
-        conflicts += n - len(set(row))      # duplicates + missing in row
-        conflicts += n - len(set(col))      # duplicates + missing in column
+        conflicts += n - len(set(row))     
+        conflicts += n - len(set(col))      
     return conflicts
 
 
-# ---------------------------------------------------------------
+
 # Landscape
 # - every cell can be any of n numbers:          n^(n*n)
 # - if every row is already a permutation:       (n!)^n
 # - with first row + column fixed (what we search): n^((n-1)^2)
-# ---------------------------------------------------------------
+
 def landscape(n):
     free = (n - 1) * (n - 1)
     return n ** (n * n), math.factorial(n) ** n, n ** free
@@ -58,7 +58,7 @@ def is_valid(grid, r, c, value):
 
 
 def start_grid(n):
-    """Empty grid with first row and first column = 1..n (symmetry trick)."""
+    """Empty grid with first row and first column = 1..n"""
     grid = [[0] * n for _ in range(n)]
     for i in range(n):
         grid[0][i] = i + 1
@@ -66,39 +66,38 @@ def start_grid(n):
     return grid
 
 
-# ---------------------------------------------------------------
+
 # Depth Limited Search (DLS) = DFS that is not allowed to go deeper
 # than `limit`. Backtracking: if a number breaks a rule we skip it,
-# and when a branch fails we erase the number (undo) and try the next.
-# Returns:  "found", "cutoff" (hit the limit), or "failure".
-# ---------------------------------------------------------------
+# and when a branch fails we erase the number (undo) and try the next
+# Returns:  "found", "cutoff" (hit the limit), or "failure"
 def dls(grid, free_cells, depth, limit, stats):
     n = len(grid)
-    if depth == len(free_cells):           # all cells filled -> goal
+    if depth == len(free_cells):          
         return "found"
-    if depth == limit:                     # not allowed to go deeper
+    if depth == limit:                     
         return "cutoff"
-    r, c = free_cells[depth]               # next cell to fill
+    r, c = free_cells[depth]               
     cutoff_happened = False
     for value in range(1, n + 1):
         if is_valid(grid, r, c, value):
             stats["nodes"] += 1
-            grid[r][c] = value             # choose
+            grid[r][c] = value             
             result = dls(grid, free_cells, depth + 1, limit, stats)
             if result == "found":
                 return "found"
             if result == "cutoff":
                 cutoff_happened = True
-            grid[r][c] = 0                 # backtrack (undo)
+            grid[r][c] = 0                 
     return "cutoff" if cutoff_happened else "failure"
 
 
-# ---------------------------------------------------------------
-# IDDFS: run DLS with limit 0, 1, 2, ... until a solution is found.
+
+# IDDFS: run DLS with limit 0, 1, 2, ... until a solution is found
 # Each round starts again from the empty grid, but can go one level
 # deeper than before. It combines the low memory of DFS with the
-# level-by-level behaviour of BFS.
-# ---------------------------------------------------------------
+# level-by-level behaviour of BFS
+
 def iddfs(n, verbose=True):
     stats = {"nodes": 0}
     free_cells = [(r, c) for r in range(1, n) for c in range(1, n)]

@@ -39,51 +39,50 @@ def print_board(board):
 
 
 def candidates(board, idx):
-    """Digits that can legally go into cell idx (row, column, box check)."""
+    
     r, c = divmod(idx, 9)
     taken = set()
     for k in range(9):
-        taken.add(board[r * 9 + k])                # same row
-        taken.add(board[k * 9 + c])                # same column
+        taken.add(board[r * 9 + k])               
+        taken.add(board[k * 9 + c])               
     br, bc = 3 * (r // 3), 3 * (c // 3)
     for i in range(br, br + 3):
         for j in range(bc, bc + 3):
-            taken.add(board[i * 9 + j])            # same 3x3 box
+            taken.add(board[i * 9 + j])           
     return [d for d in range(1, 10) if d not in taken]
 
 
-# ---------------------------------------------------------------
-# Objective function: number of rule violations.
+
+# Objective function: number of rule violations
 # For every row, column and box: count duplicate digits and
-# empty cells. A solved Sudoku has value 0 (we MINIMIZE).
-# ---------------------------------------------------------------
+# empty cells. A solved Sudoku has value 0 
+
 def objective(board):
     units = []
     for i in range(9):
-        units.append([i * 9 + k for k in range(9)])            # rows
-        units.append([k * 9 + i for k in range(9)])            # columns
+        units.append([i * 9 + k for k in range(9)])            
+        units.append([k * 9 + i for k in range(9)])            
     for br in range(0, 9, 3):
         for bc in range(0, 9, 3):
             units.append([(br + i) * 9 + bc + j for i in range(3) for j in range(3)])
     penalty = 0
     for unit in units:
         digits = [board[i] for i in unit if board[i] != 0]
-        penalty += (9 - len(digits))                 # empty cells
-        penalty += len(digits) - len(set(digits))    # duplicates
+        penalty += (9 - len(digits))                 
+        penalty += len(digits) - len(set(digits))    
     return penalty
 
 
-# ---------------------------------------------------------------
+
 # Landscape: each empty cell can hold 1..9, so
 #       search space = 9 ^ (number of empty cells)
-# (a fully empty board would be 9^81)
-# ---------------------------------------------------------------
+
 def landscape(board):
     empty = board.count(0)
     return empty, 9 ** empty
 
 
-# ---------------------------------------------------------------
+
 # BFS with backtracking
 # A "state" is a (partly filled) board.
 # - Start: the puzzle goes into a queue (FIFO = first in, first out).
@@ -95,7 +94,7 @@ def landscape(board):
 #   we drop it (this is the backtracking/pruning part - we never
 #   continue a branch that already breaks a rule).
 # Because of the FIFO queue the tree is explored LEVEL BY LEVEL.
-# ---------------------------------------------------------------
+
 def solve_bfs(board):
     queue = deque([board])
     expanded = 0
@@ -105,10 +104,10 @@ def solve_bfs(board):
         expanded += 1
 
         empties = [i for i in range(81) if state[i] == 0]
-        if not empties:                           # no empty cell -> solved
+        if not empties:                          
             return state, expanded, max_queue
 
-        # choose the most constrained empty cell
+
         best_cell, best_options = None, None
         for i in empties:
             opts = candidates(state, i)
@@ -116,10 +115,10 @@ def solve_bfs(board):
                 best_cell, best_options = i, opts
             if len(opts) == 0:
                 break
-        if not best_options:                      # dead end -> backtrack (drop it)
+        if not best_options:                    
             continue
 
-        for digit in best_options:                # children = next level
+        for digit in best_options:               
             child = state[:]
             child[best_cell] = digit
             queue.append(child)
