@@ -3,6 +3,7 @@ Clauses are lists of non-zero integers, e.g. [1, -2] means x1 OR NOT x2."""
 
 
 def solve(num_vars, clauses):
+    """Return the set of true variables, or None if unsatisfiable."""
     value = [0] * (num_vars + 1)      # 1 true, -1 false, 0 unassigned
     level = [0] * (num_vars + 1)
     reason = [None] * (num_vars + 1)
@@ -14,15 +15,18 @@ def solve(num_vars, clauses):
     bump = 1.0
 
     def lit_value(l):
+        """Value of a literal: 1 true, -1 false, 0 unassigned."""
         return value[l] if l > 0 else -value[-l]
 
     def assign(l, why):
+        """Make literal l true and remember the clause that forced it."""
         v = abs(l)
         value[v] = 1 if l > 0 else -1
         level[v], reason[v] = len(marks), why
         trail.append(l)
 
     def watch(c):
+        """Watch the first two literals of a clause."""
         watches.setdefault(c[0], []).append(c)
         watches.setdefault(c[1], []).append(c)
 

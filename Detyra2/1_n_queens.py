@@ -1,10 +1,26 @@
 """Task 1: Blocked N-Queens solved with A*.
 
-State  = tuple of columns, one queen per row, filled from the top row.
-g(n)   = number of queens already placed (every placement costs 1).
-Goal   = N queens placed.
-Usage:  python task1_queens.py              (compare heuristics)
-        python task1_queens.py input.txt    (facts: num(1). ... block(1,2). ...)
+MODEL
+    Variables   : q[r] = column of the queen in row r, r = 1..N.
+    Domain      : columns 1..N whose square in row r is not blocked.
+    Constraints : no two queens share a column or a diagonal (one queen per row
+                  is built into the model); no queen on a blocked square.
+    State       : tuple of columns, filled from the top row. g(n) = number of
+                  queens placed (every placement costs 1). Goal = N queens.
+    Objective   : minimise f(n) = g(n) + h(n); as optimisation, minimise the
+                  number of queens still unplaced (0 at a solution).
+    Landscape   : N^N assignments with one queen per row (8^8 = 16,777,216),
+                  fewer with blocked squares. All goals are at depth N, so the
+                  heuristic affects how fast a goal is found, not its cost.
+
+HEURISTICS (true cost is N - g if a solution is reachable, otherwise infinity)
+    h1 remaining      admissible
+    h2 unsafe squares admissible (each empty row adds at most 1)
+    h3 tight rows     NOT admissible (each empty row adds more than 1)
+    h4 proposed       admissible
+
+Usage:  python 1_n_queens.py              (compare heuristics)
+        python 1_n_queens.py input.txt    (facts: num(1). ... block(1,2). ...)
 """
 import heapq
 import random
@@ -29,7 +45,8 @@ def h1_remaining(state, n, blocked):
 
 
 def h2_unsafe_squares(state, n, blocked):
-    """Unusable squares in the empty rows, per column. NOT admissible."""
+    """Unusable squares in the empty rows, divided by n. Admissible:
+    each empty row adds at most n/n = 1, so h <= queens still to place."""
     rows = range(len(state), n)
     return sum(n - len(safe_columns(state, r, n, blocked)) for r in rows) / n
 
@@ -77,6 +94,7 @@ def astar(n, blocked, h, tie=None, limit=200_000):
 
 
 def read_instance(path):
+    """Read num(i) and block(r,c) facts; return (n, blocked squares)."""
     text = open(path).read()
     n = max(int(i) for i in re.findall(r"num\((\d+)\)", text))
     blocked = {(int(r) - 1, int(c) - 1) for r, c in re.findall(r"block\((\d+),(\d+)\)", text)}
@@ -89,6 +107,7 @@ def random_instance(n, share, seed):
     cols = []
 
     def place():                       # random normal N-queens solution
+        """Fill the remaining rows by backtracking in random column order."""
         if len(cols) == n:
             return True
         for c in rng.sample(range(n), n):
@@ -105,6 +124,7 @@ def random_instance(n, share, seed):
 
 
 def show(solution, n, blocked):
+    """Print the board and the queen(r,c) facts."""
     for r in range(n):
         print(" ".join("Q" if solution[r] == c else "#" if (r, c) in blocked else "."
                        for c in range(n)))

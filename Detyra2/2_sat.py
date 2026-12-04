@@ -10,6 +10,17 @@ Variable x(g,t) is true if guest g sits at table t.
   (6) gender: with 10 seats |M-F| <= 3 means M is 4, 5 or 6, so
       AtMost6{ x(m,t) : men }  and  AtMost6{ x(f,t) : women }
 AtMost-k is turned into clauses with the sequential counter encoding.
+
+MODEL
+    Variables   : x(g,t), 100 guests x 10 tables = 1000, plus auxiliary counter
+                  variables created by the encoding.
+    Domain      : {True, False}.
+    Constraints : clauses (1)-(6) above; the formula is their conjunction.
+    Objective   : satisfy every clause, i.e. minimise the number of unsatisfied
+                  clauses to 0.
+    Landscape   : 2^1000 assignments of x(g,t); 100!/(10!)^10, about 10^92, are
+                  seatings with 10 per table. Tables are interchangeable (10!
+                  copies of each solution), so symmetry breaking is added.
 """
 import random
 import time
@@ -21,15 +32,19 @@ GUESTS, TABLES, SEATS, MAX_SAME_GENDER = 100, 10, 10, 6
 
 
 def x(g, t):
+    """DIMACS variable number meaning guest g sits at table t."""
     return g * TABLES + t + 1
 
 
 class CNF:
+    """A formula in conjunctive normal form."""
     def __init__(self):
+        """Start with the x(g,t) variables and no clauses."""
         self.num_vars = GUESTS * TABLES
         self.clauses = []
 
     def new_var(self):
+        """Return a fresh auxiliary variable."""
         self.num_vars += 1
         return self.num_vars
 
@@ -51,6 +66,7 @@ class CNF:
 
 
 def build(men, women, forbidden, together):
+    """Build the SAT formula for the given guest lists."""
     f = CNF()
     for g in range(GUESTS):
         f.clauses.append([x(g, t) for t in range(TABLES)])
@@ -84,6 +100,7 @@ def sample_data(seed=1):
 
 
 def check(tables, men, forbidden, together):
+    """Verify a seating directly against the problem statement."""
     table_of = {g: t for t, group in enumerate(tables) for g in group}
     assert sorted(table_of) == list(range(GUESTS))
     assert all(len(group) == SEATS for group in tables)

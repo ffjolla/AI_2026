@@ -4,6 +4,8 @@ Variables   : 81 cells
 Domains     : 1..9
 Constraints : different values in each row, column, box and cage;
               the values of each cage add up to the cage sum.
+Objective   : find a complete grid with 0 violated constraints.
+Landscape   : 9^81, about 2 x 10^77, complete grids before any pruning.
 Method      : backtracking + constraint propagation + MRV (smallest domain first).
 To solve another puzzle from sudoku.com/killer, edit CAGES: (sum, "rc rc ...").
 """
@@ -68,6 +70,7 @@ nodes = 0
 
 
 def search(domains):
+    """Backtracking search; return solved domains or None."""
     global nodes
     if not propagate(domains):
         return None
