@@ -1,0 +1,17 @@
+side,depth,algorithm,nodes,ms,best,pv,score
+White to Move,1,MiniMax,9,0.99,Qxd5,Qxd5,9.41
+White to Move,1,Alpha-Beta,9,0.97,Qxd5,Qxd5,9.41
+White to Move,2,MiniMax,214,21.96,Qxd5,Qxd5 Kg8,9.31
+White to Move,2,Alpha-Beta,25,2.0,Qxd5,Qxd5 Kg8,9.31
+White to Move,3,MiniMax,4547,602.27,Qxd5,Qxd5 f6 Qf7+,9.94
+White to Move,3,Alpha-Beta,111,9.14,Qxd5,Qxd5 f6 Qf7+,9.94
+White to Move,4,MiniMax,109986,14805.21,Qxd5,Qxd5 Kg8 Kg1 g5,9.37
+White to Move,4,Alpha-Beta,486,57.56,Qxd5,Qxd5 Kg8 Kg1 g5,9.37
+Black to Move,1,MiniMax,29,7.82,Qxf3+,Qxf3+,-9.6
+Black to Move,1,Alpha-Beta,29,3.69,Qxf3+,Qxf3+,-9.6
+Black to Move,2,MiniMax,508,77.26,Qg5+,Qg5+ Kf1,0.17
+Black to Move,2,Alpha-Beta,90,11.21,Qg5+,Qg5+ Kf1,0.17
+Black to Move,3,MiniMax,12720,2139.87,Qxd4,Qxd4 Kh1 Qxf2,-2.41
+Black to Move,3,Alpha-Beta,757,131.6,Qxd4,Qxd4 Kh1 Qxf2,-2.41
+Black to Move,4,MiniMax,289748,43284.97,Qxd4,Qxd4 Kg1 Qa1+ Qd1,-0.81
+Black to Move,4,Alpha-Beta,2874,287.97,Qxd4,Qxd4 Kg1 Qa1+ Qd1,-0.81
